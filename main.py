@@ -58,6 +58,15 @@ the real font's metrics and re-fit.
     items (Nepal toll, Abby Choi, Carney 2030, Manchester spray,
     Syria aide). The UTC gradient strip stays (user asked for it
     alive); stat strip, ticker, footer and the muted palette stay.
+  * v4.7 (parent dissection of the live top 2, 4 Dec 2026, ~22:30
+    WIB): match the top 1/2 look -- gradient skies in EVERY scene
+    (heroes 1-3 + grid 4-13), richer hero detail (TO PYONGYANG
+    sign, second Kyiv smoke column, foreground Hormuz mine, key
+    numbers inside the grid scenes), grid headlines in Title Case,
+    cream ticker with red italic text, full navy stat strip with
+    white numbers, masthead count as a small caps line, DATE CHECK
+    white with a red border, Hormuz bridge tower dark (the white
+    block read as an "E"). News content unchanged.
 """
 
 import os
@@ -97,7 +106,8 @@ ORANGE = (206, 118, 58)    # muted terracotta (blast, sun)
 SKY = (158, 182, 198)      # soft blue-grey
 SEA = (52, 102, 140)       # muted sea blue
 SEA_D = (32, 72, 112)
-PINK = (240, 216, 208)     # date-check box
+CREAM = (250, 244, 230)    # ticker band (v4.7, like top 1)
+SALMON = (228, 105, 90)   # stat-strip label on navy (v4.7)
 DARKRED = (128, 48, 44)
 WHITE = (255, 255, 255)
 BLACK = (20, 24, 32)
@@ -408,21 +418,25 @@ def write_png(path, canvas):
 def scene_kyiv(c, x, y, w, h):
     """Night city under attack: dark sky, moon, layered skyline, lit
     towers with varied windows, orange blast with halo and smoke."""
-    c.fill_rect(x, y, w, h, NAVY_D)
+    # v4.7: night sky is a vertical gradient (purple dusk at the
+    # top fading to dark navy at the horizon), like top 1/2 -- the
+    # flat NAVY_D sky read dead next to theirs.
+    vgrad(c, x, y, w, h, [(0.0, (64, 62, 118)), (1.0, NAVY_D)])
     # moon with soft glow, top centre-left
     c.circle(x + 120, y + 14, 13, (190, 195, 205))
     c.circle(x + 120, y + 14, 9, (225, 225, 210))
     # stars
     for sx, sy in ((18, 12), (52, 26), (96, 10), (150, 18), (210, 8),
                    (260, 22), (300, 12), (190, 28), (70, 44),
-                   (230, 40), (280, 34), (170, 44)):
+                   (230, 40), (280, 34), (170, 44), (110, 34),
+                   (200, 44), (290, 44), (60, 8)):
         c.fill_rect(x + sx, y + sy, 2, 2, (200, 205, 215))
     # distant skyline, shorter and dimmer, behind the front row
     for tx, tw, th in [(8, 34, 52), (64, 30, 60), (176, 32, 56),
                        (232, 36, 50), (284, 30, 58)]:
         c.fill_rect(x + tx, y + h - th - 46, tw, th, (16, 36, 60))
         for wy in range(y + h - th - 36, y + h - 50, 14):
-            for wx in range(x + tx + 6, x + tx + tw - 6, 12):
+            for wx in range(x + tx + 6, x + tx + tw - 6, 9):
                 c.fill_rect(wx, wy, 4, 5, (120, 125, 140))
     # orange blast starburst, top right, with glow halo
     bx, by = x + w - 78, y + 22
@@ -439,6 +453,12 @@ def scene_kyiv(c, x, y, w, h):
     c.circle(bx - 66, by + 16, 8, (100, 108, 126))
     c.circle(bx - 78, by + 30, 6, (80, 88, 106))
     c.circle(bx - 52, by + 42, 7, (88, 96, 116))
+    # v4.7: second smoke column, right of the drone, drifting from
+    # the blast's edge (more layered detail, like the top entries).
+    c.circle(x + 200, y + h - 92, 9, (90, 100, 120))
+    c.circle(x + 212, y + h - 100, 7, (70, 80, 100))
+    c.circle(x + 188, y + h - 102, 6, (100, 108, 126))
+    c.circle(x + 204, y + h - 110, 5, (80, 88, 106))
     # attack drone, small quadcopter silhouette in the clear sky
     # band between the moon and the blast
     dx0, dy0 = x + 160, y + 6
@@ -469,10 +489,19 @@ def scene_kyiv(c, x, y, w, h):
 def scene_kim(c, x, y, w, h):
     """Green armoured train at dawn under a huge orange sun: layered
     mountains with snow caps, clouds, sleepers, framed windows."""
-    # sunset sky bands (muted)
-    c.fill_rect(x, y, w, h, (244, 206, 160))
-    c.fill_rect(x, y + h // 3, w, h * 2 // 3, (228, 148, 88))
-    c.fill_rect(x, y + 2 * h // 3, w, h // 3, (198, 96, 58))
+    # v4.7: dawn sky is a smooth vertical gradient (pale gold at
+    # the top through orange to deep terracotta at the horizon),
+    # like top 1/2 -- the three flat bands read dead. The gradient
+    # spans the sky only (the ground covers the bottom 52px).
+    vgrad(c, x, y, w, h - 52,
+          [(0.0, (246, 210, 164)), (0.55, (232, 156, 92)),
+           (1.0, (198, 96, 58))])
+    # v4.7: destination sign (white, red arrow) at the top-left,
+    # like top 1's "TO PYONGYANG" sign -- the sun stays top-right.
+    c.fill_rect(x + 10, y + 8, 140, 18, WHITE)
+    c.text(x + 16, y + 11, "TO PYONGYANG", INK, 1.0, bold=True)
+    c.line(x + 118, y + 17, x + 134, y + 17, RED, 3)
+    c.triangle(x + 134, y + 12, x + 134, y + 22, x + 144, y + 17, RED)
     # big sun with halo and short rays
     sx, sy = x + w - 62, y + 30
     c.circle(sx, sy, 30, (210, 150, 90))
@@ -480,13 +509,13 @@ def scene_kim(c, x, y, w, h):
     c.circle(sx, sy, 16, YELLOW)
     for dx, dy in ((-34, 0), (34, 0), (0, -34), (-24, -24), (24, -24)):
         c.line(sx, sy, sx + dx, sy + dy, GOLD, 3)
-    # clouds, soft cream puffs
-    for cx0, cy0 in ((x + 40, y + 14), (x + 120, y + 8), (x + 200, y + 18)):
+    # clouds, soft cream puffs (kept clear of the destination sign)
+    for cx0, cy0 in ((x + 165, y + 10), (x + 215, y + 18)):
         c.circle(cx0, cy0, 9, (245, 238, 222))
         c.circle(cx0 + 10, cy0 + 3, 7, (245, 238, 222))
         c.circle(cx0 - 10, cy0 + 3, 6, (245, 238, 222))
     # birds, two small chevrons
-    for bx0, by0 in ((x + 90, y + 34), (x + 150, y + 26)):
+    for bx0, by0 in ((x + 90, y + 34), (x + 168, y + 30)):
         c.line(bx0, by0, bx0 + 5, by0 - 4, INK, 2)
         c.line(bx0 + 5, by0 - 4, bx0 + 10, by0, INK, 2)
     # far mountains, lighter, with snow caps
@@ -546,10 +575,14 @@ def scene_hormuz(c, x, y, w, h):
     """Black tanker on a blue sea at dusk, mines in the water:
     layered sky, clouds, stacked containers, radar mast, reflection,
     distant ship on the horizon."""
-    # dusk sky, three muted bands
-    c.fill_rect(x, y, w, h // 2, (240, 196, 140))
-    c.fill_rect(x, y + h // 4, w, h // 4, (222, 130, 80))
-    c.fill_rect(x, y + h // 2, w, h // 2, SEA)
+    # v4.7: dusk sky is a smooth gradient (pale peach at the top
+    # through orange to pink at the horizon) and the sea grades
+    # from blue to deep blue, like top 1/2 -- flat bands read dead.
+    vgrad(c, x, y, w, h // 2,
+          [(0.0, (242, 200, 146)), (0.6, (226, 136, 84)),
+           (1.0, (214, 112, 96))])
+    vgrad(c, x, y + h // 2, w, h - h // 2,
+          [(0.0, SEA), (1.0, SEA_D)])
     # sun with halo
     sx, sy = x + 56, y + 26
     c.circle(sx, sy, 26, (210, 150, 90))
@@ -563,13 +596,16 @@ def scene_hormuz(c, x, y, w, h):
     # distant ship silhouette on the horizon
     c.fill_rect(x + 210, y + h // 2 - 8, 44, 8, (30, 60, 90))
     c.fill_rect(x + 226, y + h // 2 - 16, 6, 8, (30, 60, 90))
-    # sea, darker below, with three rows of wave dashes
-    c.fill_rect(x, y + 3 * h // 4, w, h // 4, SEA_D)
+    # sea wave dashes (the sea is a gradient now, so the old flat
+    # SEA_D band below is gone)
     for wy in (h // 2 + 12, h // 2 + 30, 3 * h // 4 + 12, 3 * h // 4 + 30):
         for wx in range(10, w - 20, 46):
             c.fill_rect(x + wx, y + wy, 30, 3, BLUE_L)
     for wx in range(20, w - 30, 60):
         c.fill_rect(x + wx, y + h - 10, 22, 2, BLUE_L)
+    # v4.7: extra wave row in the thin water strip under the hull
+    for wx in range(12, w - 24, 48):
+        c.fill_rect(x + wx, y + h - 6, 26, 2, BLUE_L)
     # tanker reflection in the water under the hull
     c.polygon([(x + 40, y + h // 2 + 52), (x + w - 34, y + h // 2 + 52),
                (x + w - 54, y + h - 6), (x + 62, y + h - 6)], SEA_D)
@@ -588,14 +624,30 @@ def scene_hormuz(c, x, y, w, h):
     for cx0 in range(x + 62, x + w - 120, 34):
         c.fill_rect(cx0, hy - 26, 20, 12, (200, 120, 70))
     # bridge tower + funnel + radar mast
-    c.fill_rect(x + w - 96, hy - 40, 34, 40, WHITE)
-    for wy in range(hy - 34, hy - 6, 10):
-        c.fill_rect(x + w - 90, wy, 22, 5, NAVY)
+    # v4.7: the tower is DARK now (was a white block that read as a
+    # stray "E" at 300px) -- a black bridge with white window bars
+    # and a red roof strip reads as a ship's bridge, like the top
+    # 1/2 tankers.
+    c.fill_rect(x + w - 96, hy - 40, 34, 40, BLACK)
+    c.fill_rect(x + w - 96, hy - 40, 34, 4, RED)
+    for wy in range(hy - 32, hy - 6, 10):
+        c.fill_rect(x + w - 90, wy, 22, 5, WHITE)
     c.fill_rect(x + w - 128, hy - 52, 16, 52, (70, 66, 60))
     c.fill_rect(x + w - 128, hy - 52, 16, 8, RED)
     c.fill_rect(x + w - 79, hy - 58, 3, 18, INK)
     c.circle(x + w - 77, hy - 60, 4, RED)
     # sea mines: spiked dark circles, with rising bubbles
+    # v4.7: one large foreground mine in the open water between the
+    # horizon and the hull (clear of the red scene-label pill),
+    # like the surface mines in the top 1/2 Hormuz scenes.
+    mx, my = x + 128, y + 68
+    c.circle(mx, my, 8, INK)
+    for dx, dy in ((-10, 0), (10, 0), (0, -10), (0, 10), (-7, -7),
+                   (7, -7), (-7, 7), (7, 7)):
+        c.line(mx, my, mx + dx, my + dy, INK, 2)
+    c.circle(mx, my, 3, RED)
+    c.circle(mx + 12, my - 10, 2, BLUE_L)
+    c.circle(mx + 15, my - 17, 1, BLUE_L)
     for mx, my in ((x + 52, y + h - 26), (x + 150, y + h - 18),
                    (x + 250, y + h - 28), (x + 290, y + h - 16)):
         c.circle(mx, my, 9, INK)
@@ -609,9 +661,10 @@ def scene_hormuz(c, x, y, w, h):
 
 # ----------------------------------------------------------- grid mini-icons
 def icon_jobs(c, x, y, w, h):
-    # v4.3: solid light-blue sky background (was pale paper). Bars
-    # moved left of the red scene-label pill (bottom-right, x 110+).
-    c.fill_rect(x, y, w, h, (176, 200, 222))
+    # v4.7: light-blue sky is a gradient now (was flat), like the
+    # top entries' skies. Bars moved left of the red scene-label
+    # pill (bottom-right, x 110+).
+    vgrad(c, x, y, w, h, [(0.0, (198, 216, 234)), (1.0, (140, 170, 200))])
     # faint chart grid
     for gx0 in range(x + 8, x + w - 8, 24):
         c.vline(gx0, y + 6, h - 12, (150, 170, 190), 1)
@@ -630,14 +683,21 @@ def icon_jobs(c, x, y, w, h):
         c.fill_rect(x + bx, y + h - 8 - bh, 16, 3, (40, 80, 60))
     c.line(x + 60, y + h - 16, x + 104, y + 8, RED, 3)
     c.triangle(x + 100, y + 4, x + 100, y + 14, x + 112, y + 9, RED)
+    # v4.7: clock face showing 13:30, top-right (like top 2) -- the
+    # key number inside the scene, not just in the pill.
+    c.circle(x + 158, y + 14, 12, WHITE)
+    c.ring(x + 158, y + 14, 12, INK, 2)
+    c.line(x + 158, y + 14, x + 165, y + 7, INK, 2)
+    c.line(x + 158, y + 14, x + 158, y + 23, INK, 2)
+    c.circle(x + 158, y + 14, 2, RED)
 
 
 def icon_italy(c, x, y, w, h):
-    # v4.3: solid dusk-orange sky background (was pale paper). The
-    # train is navy now (red on orange read poorly); the strike
-    # sign moved left of the red scene-label pill (bottom-right,
-    # x 93+); the wheels moved left of it too.
-    c.fill_rect(x, y, w, h, (232, 164, 96))
+    # v4.7: dusk-orange sky is a gradient now (was flat). The train
+    # is navy now (red on orange read poorly); the strike sign
+    # moved left of the red scene-label pill (bottom-right, x 93+);
+    # the wheels moved left of it too.
+    vgrad(c, x, y, w, h, [(0.0, (240, 180, 120)), (1.0, (214, 132, 66))])
     # overhead wire + poles
     c.fill_rect(x + 8, y + 4, w - 16, 2, INK)
     c.fill_rect(x + 34, y + 4, 2, 12, INK)
@@ -649,6 +709,10 @@ def icon_italy(c, x, y, w, h):
     c.fill_rect(x + 52, y + 8, 88, 30, NAVY)
     c.fill_rect(x + 60, y + 14, 30, 12, SKY)
     c.fill_rect(x + 102, y + 14, 30, 12, SKY)
+    # v4.7: Italian tricolour on the train's nose (identity cue).
+    c.fill_rect(x + 134, y + 14, 2, 12, (0, 140, 70))
+    c.fill_rect(x + 136, y + 14, 2, 12, WHITE)
+    c.fill_rect(x + 138, y + 14, 2, 12, (205, 40, 40))
     c.fill_rect(x + 58, y + 30, 76, 8, INK)
     c.circle(x + 58, y + 44, 5, INK)
     c.circle(x + 80, y + 44, 5, INK)
@@ -662,11 +726,11 @@ def icon_italy(c, x, y, w, h):
 
 
 def icon_woolworths(c, x, y, w, h):
-    # v4.3: solid soft sage-green background (was pale paper). The
+    # v4.7: sage-green background is a gradient now (was flat). The
     # shelf was removed (it crowded the cart); the cart is navy now
     # (green on sage read poorly) and sits clear of the red
     # scene-label pill (bottom-right, x 81+).
-    c.fill_rect(x, y, w, h, (178, 198, 172))
+    vgrad(c, x, y, w, h, [(0.0, (196, 210, 190)), (1.0, (150, 178, 148))])
     # shopping cart, navy, shifted up so its base clears the pill
     c.line(x + 30, y + 6, x + 130, y + 6, NAVY, 4)
     c.line(x + 30, y + 6, x + 44, y + 32, NAVY, 4)
@@ -681,14 +745,16 @@ def icon_woolworths(c, x, y, w, h):
     c.polygon([(x + 148, y + 10), (x + 180, y + 10), (x + 180, y + 24),
                (x + 164, y + 32), (x + 148, y + 24)], GOLD)
     c.circle(x + 156, y + 18, 4, WHITE)
+    # v4.7: "%" on the price tag -- the sale number inside the scene.
+    c.text(x + 166, y + 14, "%", INK, 1.2, align="center", bold=True)
 
 
 def icon_weather(c, x, y, w, h):
-    # v4.3: solid steel-blue background (was pale paper). Rain is
-    # navy now (sea-blue on steel read poorly) and shortened so it
-    # ends above the red scene-label pill (bottom-right); the euro
-    # coin moved to the top-right, clear of the pill.
-    c.fill_rect(x, y, w, h, (140, 168, 196))
+    # v4.7: steel-blue background is a gradient now (was flat). Rain
+    # is navy now (sea-blue on steel read poorly) and shortened so
+    # it ends above the red scene-label pill (bottom-right); the
+    # euro coin moved to the top-right, clear of the pill.
+    vgrad(c, x, y, w, h, [(0.0, (158, 182, 206)), (1.0, (108, 140, 172))])
     # sun with rays
     c.circle(x + 52, y + 20, 16, GOLD)
     c.circle(x + 52, y + 20, 10, YELLOW)
@@ -713,14 +779,16 @@ def icon_weather(c, x, y, w, h):
     c.circle(x + 152, y + 20, 11, YELLOW)
     c.ring(x + 152, y + 20, 11, GOLD, 3)
     c.text(x + 152, y + 13, "\u20ac", INK, 2, align="center")
+    # v4.7: the key number inside the scene (like top 2's big €112bn).
+    c.text(x + 48, y + 34, "\u20ac112bn", NAVY, 1.6, bold=True)
 
 
 def icon_flu(c, x, y, w, h):
-    # v4.3: solid pale-pink background (was pale blue-grey). The
+    # v4.7: pale-pink background is a gradient now (was flat). The
     # chart is raised so its low point clears the red scene-label
     # pill (bottom-right, x 97+); the two black legend bars were
     # removed (they sat under the pill).
-    c.fill_rect(x, y, w, h, (238, 205, 205))
+    vgrad(c, x, y, w, h, [(0.0, (242, 214, 214)), (1.0, (224, 178, 178))])
     # hospital cross, clear of the number badge
     c.fill_rect(x + 34, y + 12, 30, 30, RED)
     c.fill_rect(x + 43, y + 17, 12, 20, WHITE)
@@ -737,18 +805,22 @@ def icon_flu(c, x, y, w, h):
     c.line(x + 142, y + 18, x + 164, y + 10, SEA, 4)
     for px, py in ((76, 34), (96, 28), (118, 30), (142, 18), (164, 10)):
         c.circle(x + px, y + py, 4, RED)
+    # v4.7: the key number inside the scene (like top 2's big 3,834).
+    c.text(x + 116, y + 3, "3,834", RED, 1.1, bold=True)
 
 
 def icon_sydney(c, x, y, w, h):
-    # v4.3: solid scorching-orange background (was pale yellow). The
-    # sun is yellow now (orange on orange was invisible); the flame
-    # is red with a yellow core; thermometer, waves and flame are
-    # raised/moved so they clear the red scene-label pill
-    # (bottom-right, x 95+).
-    c.fill_rect(x, y, w, h, (238, 160, 88))
+    # v4.7: scorching-orange background is a gradient now (was
+    # flat). The sun is yellow now (orange on orange was
+    # invisible); the flame is red with a yellow core; thermometer,
+    # waves and flame are raised/moved so they clear the red
+    # scene-label pill (bottom-right, x 95+).
+    vgrad(c, x, y, w, h, [(0.0, (244, 176, 104)), (1.0, (222, 116, 52))])
     # blazing sun with rays, yellow on orange
     c.circle(x + 46, y + 24, 18, YELLOW)
     c.circle(x + 46, y + 24, 11, GOLD)
+    # v4.7: the temperature inside the sun (in-scene number, like top 2).
+    c.text(x + 46, y + 18, "40\u00b0", RED, 1.2, align="center", bold=True)
     for dx, dy in ((-24, 0), (24, 0), (0, -24), (-17, -17), (17, -17)):
         c.line(x + 46, y + 24, x + 46 + dx, y + 24 + dy, GOLD, 3)
     # small skyline silhouette, low left
@@ -775,16 +847,21 @@ def icon_sydney(c, x, y, w, h):
 
 
 def icon_bolton(c, x, y, w, h):
-    # v4.3: solid blue-grey background (was pale grey). The gavel
-    # is raised so it ends above the red scene-label pill
+    # v4.7: blue-grey background is a gradient now (was flat). The
+    # gavel is raised so it ends above the red scene-label pill
     # (bottom-right, x 96+); the base bar and steps are shortened
     # to clear it too.
-    c.fill_rect(x, y, w, h, (168, 182, 198))
+    vgrad(c, x, y, w, h, [(0.0, (182, 194, 208)), (1.0, (140, 158, 178))])
     # flag on the pediment
     c.fill_rect(x + 62, y + 2, 2, 8, INK)
     c.fill_rect(x + 64, y + 2, 12, 6, RED)
-    # courthouse pediment + columns + door
-    c.triangle(x + 30, y + 6, x + 96, y + 6, x + 63, y + 20, NAVY)
+    # courthouse pediment (trapezoid, flat bottom so the "5 YRS"
+    # text fits) + columns + door
+    c.polygon([(x + 30, y + 6), (x + 96, y + 6), (x + 88, y + 20),
+               (x + 38, y + 20)], NAVY)
+    # v4.7: the sentence length on the pediment (in-scene number).
+    c.text(x + 63, y + 10, "5 YRS", WHITE, 0.9, align="center",
+           bold=True)
     c.fill_rect(x + 30, y + 20, 66, 4, NAVY)
     for cx0 in (34, 52, 70, 88):
         c.fill_rect(x + cx0, y + 24, 8, 22, NAVY)
@@ -799,14 +876,20 @@ def icon_bolton(c, x, y, w, h):
 
 
 def icon_darfur(c, x, y, w, h):
-    # v4.3: solid desert-tan background (was pale blue). The tent
-    # is narrowed so its base clears the red scene-label pill
+    # v4.7: desert-tan background is a gradient now (was flat). The
+    # tent is narrowed so its base clears the red scene-label pill
     # (bottom-right, x 98+); the flag and red cross are raised so
     # they end above the pill.
-    c.fill_rect(x, y, w, h, (214, 190, 150))
+    vgrad(c, x, y, w, h, [(0.0, (222, 200, 164)), (1.0, (196, 170, 126))])
     # sun, top left
     c.circle(x + 18, y + 12, 8, GOLD)
     c.circle(x + 18, y + 12, 5, YELLOW)
+    # v4.7: birds and a small cloud (sky detail, like the top entries).
+    for bx0, by0 in ((x + 40, y + 6), (x + 100, y + 4)):
+        c.line(bx0, by0, bx0 + 5, by0 - 4, INK, 2)
+        c.line(bx0 + 5, by0 - 4, bx0 + 10, by0, INK, 2)
+    c.circle(x + 150, y + 5, 5, (245, 240, 230))
+    c.circle(x + 156, y + 7, 4, (245, 240, 230))
     # UN tent, large, with seam lines
     c.polygon([(x + 30, y + 44), (x + 30, y + 24), (x + 62, y + 8),
                (x + 94, y + 24), (x + 94, y + 44)], (60, 100, 150))
@@ -828,13 +911,19 @@ def icon_darfur(c, x, y, w, h):
 
 
 def icon_gonzalez(c, x, y, w, h):
-    # v4.3: solid sky-blue background (was pale blue). The crowd is
-    # kept to the left half so it clears the red scene-label pill
-    # (bottom-right, x 103+).
-    c.fill_rect(x, y, w, h, (168, 200, 228))
+    # v4.7: sky-blue background is a gradient now (was flat). The
+    # crowd is kept to the left half so it clears the red
+    # scene-label pill (bottom-right, x 103+).
+    vgrad(c, x, y, w, h, [(0.0, (186, 212, 236)), (1.0, (128, 172, 208))])
     # cloud, soft puff, top centre-left (clear of badge and pill)
     c.circle(x + 40, y + 7, 7, (245, 244, 238))
     c.circle(x + 48, y + 10, 5, (245, 244, 238))
+    # v4.7: small Venezuelan tricolour on a pole, top-right
+    # (identity cue).
+    c.fill_rect(x + 168, y + 4, 2, 18, INK)
+    c.fill_rect(x + 170, y + 4, 16, 4, (240, 200, 60))
+    c.fill_rect(x + 170, y + 8, 16, 4, (40, 80, 160))
+    c.fill_rect(x + 170, y + 12, 16, 4, (205, 40, 40))
     # plane, lowered so the status pill stays clear
     c.polygon([(x + 20, y + 28), (x + 104, y + 20), (x + 132, y + 26),
                (x + 104, y + 34), (x + 20, y + 36)], WHITE)
@@ -849,11 +938,12 @@ def icon_gonzalez(c, x, y, w, h):
 
 
 def icon_chess(c, x, y, w, h):
-    # v4.3: solid dark-navy background (was pale cream). The board's
-    # dark squares are steel-blue now (ink on navy was invisible),
-    # the knight and the score are white, and the score moved up so
-    # it clears the red scene-label pill (bottom-right, x 84+).
-    c.fill_rect(x, y, w, h, (28, 48, 76))
+    # v4.7: dark-navy background is a gradient now (was flat). The
+    # board's dark squares are steel-blue now (ink on navy was
+    # invisible), the knight and the score are white, and the score
+    # moved up so it clears the red scene-label pill (bottom-right,
+    # x 84+). The score "5-3" already sits inside the scene.
+    vgrad(c, x, y, w, h, [(0.0, (38, 62, 96)), (1.0, (22, 38, 62))])
     # 4x4 board, clear of the number badge
     bx, by, s = x + 34, y + 6, 10
     for r in range(4):
@@ -996,33 +1086,33 @@ HEROES = [
 # the top-1 entry. The status badge sits at the card's
 # bottom-right corner, on the source row (v4.2).
 GRID = [
-    (4, "US JOBS DUE", "Due 13:30 UTC. ~90K expected.",
+    (4, "US jobs due", "Due 13:30 UTC. ~90K expected.",
      "TODAY", icon_jobs, "REUTERS", "US \u00b7 ECONOMY", "13:30 UTC"),
-    (5, "ITALY STRIKE", "Strike halts trains and schools.",
+    (5, "Italy strike", "Strike halts trains and schools.",
      "CONFIRMED", icon_italy, "LA REPUBBLICA", "ITALY \u00b7 LABOUR",
      "24-HR STRIKE"),
-    (6, "WOOLWORTHS", "Discounts misled shoppers.",
+    (6, "Woolworths", "Discounts misled shoppers.",
      "CONFIRMED", icon_woolworths, "REUTERS \u00b7 ACCC",
      "AUSTRALIA \u00b7 RETAIL", "COURT RULING"),
-    (7, "EU WEATHER", "Extremes may cost \u20ac112bn.",
+    (7, "EU weather", "Extremes may cost \u20ac112bn.",
      "REPORTED", icon_weather, "NATURE \u00b7 WSJ", "EUROPE \u00b7 CLIMATE",
      "\u20ac112BN HIT"),
-    (8, "UK FLU SURGE", "Flu beds hit 3,834 a day \u2014 a record.",
+    (8, "UK flu surge", "Flu beds hit 3,834 a day \u2014 a record.",
      "REPORTED", icon_flu, "NHS ENGLAND", "UK \u00b7 HEALTH",
      "3,834 IN BEDS"),
-    (9, "SYDNEY HEAT", "West peaks 40\u201341\u00b0C. Fire bans.",
+    (9, "Sydney heat", "West peaks 40\u201341\u00b0C. Fire bans.",
      "CONFIRMED", icon_sydney, "REUTERS", "AUSTRALIA \u00b7 WEATHER",
      "40\u201341\u00b0C PEAK"),
-    (10, "BOLTON CASE", "Sentencing today. 5 yrs sought.",
+    (10, "Bolton case", "Sentencing today. 5 yrs sought.",
      "TODAY", icon_bolton, "CNN \u00b7 REUTERS \u00b7 AP", "US \u00b7 JUSTICE",
      "SENTENCING"),
-    (11, "DARFUR HIT", "UN condemns drone hit on aid house.",
+    (11, "Darfur hit", "UN condemns drone hit on aid house.",
      "REPORTED", icon_darfur, "UN \u00b7 AL JAZEERA", "AFRICA \u00b7 AID",
      "AID SITE HIT"),
-    (12, "GONZALEZ", "Returns after 27 months away.",
+    (12, "Gonz\u00e1lez", "Returns after 27 months away.",
      "CONFIRMED", icon_gonzalez, "AP \u00b7 BBC",
      "LATIN AMERICA \u00b7 POLITICS", "EXILE ENDS"),
-    (13, "CHESS 9", "Sindarov leads 5\u20133 in Game 9.",
+    (13, "Chess 9", "Sindarov leads 5\u20133 in Game 9.",
      "TODAY", icon_chess, "FIDE \u00b7 CHESS.COM", "SPORT \u00b7 CHESS",
      "GAME 9 TODAY"),
 ]
@@ -1113,36 +1203,41 @@ DATE_CHECK = ("HUANG HEARING \u00b7 GAIA DR4 \u00b7 GAZA ISF \u00b7 KYIV MALL "
 def draw_masthead(c):
     c.fill_rect(0, 0, W, 104, NAVY)
     c.text(16, 12, "THE WORLD IN ONE DAY", YELLOW, 3, bold=True)
-    # date at 4.25 (em 51px): ~652px wide, clears the "30" at x=700
+    # v4.7: the count is a small caps line at the top-right now
+    # (was a huge gold "30") -- like the top 1/2 entries.
+    c.text(1008, 16,
+           "30 SOURCED STORIES \u00b7 6 CONTINENTS \u00b7 ALL TIMES UTC",
+           WHITE, 1.4, align="right")
+    # date at 4.25 (em 51px): ~652px wide
     c.text(16, 44, "FRIDAY 4 DECEMBER 2026", WHITE, 4.25, bold=True)
-    c.text(700, 10, "30", YELLOW, 6, bold=True)
-    c.text(796, 24, "STORIES", WHITE, 2, bold=True)
-    c.text(700, 66, "6 CONTINENTS", WHITE, 2, bold=True)
-    c.text(700, 84, "ALL TIMES UTC", WHITE, 2, bold=True)
 
 
 def draw_ticker(c):
-    c.fill_rect(0, 104, W, 24, RED)
-    # ticker at 2.0 (em 24px): ~913px wide, fits the 1024px band
-    c.text_center(W // 2, 108, TICKER, WHITE, 2.0, bold=True)
+    # v4.7: cream band + red italic serif (was a red strip with
+    # white caps -- too loud), like top 1. Same ticker words.
+    c.fill_rect(0, 104, W, 24, CREAM)
+    # ticker at 2.0 italic (em 24px): ~880px wide, fits the band
+    c.text_center(W // 2, 108, TICKER, RED, 2.0, italic=True)
 
 
 def draw_stats(c):
-    # v4.6: stat strip is pure WHITE now (was PAPER) -- the band
-    # still reads as a band: red ticker above, navy label box at
-    # the left, hero-card top borders below.
-    c.fill_rect(0, 128, W, 62, WHITE)
-    c.fill_rect(12, 128, 140, 62, NAVY)
-    c.text_center(82, 140, "FRIDAY IN", WHITE, 2, bold=True)
-    c.text_center(82, 161, "NUMBERS", WHITE, 2, bold=True)
+    # v4.7: full NAVY strip with WHITE numbers (was white with navy
+    # numbers -- weak contrast), like both top entries. Label in
+    # salmon red on navy, captions in pale grey-blue, thin column
+    # dividers between stats.
+    c.fill_rect(0, 128, W, 62, NAVY)
+    c.text_center(82, 140, "FRIDAY IN", SALMON, 2, bold=True)
+    c.text_center(82, 161, "NUMBERS", SALMON, 2, bold=True)
     for i, (val, lab) in enumerate(STATS):
         cx = 156 + i * 143 + 71
-        c.text(cx, 130, val, NAVY, 3, align="center", bold=True)
+        if i:
+            c.vline(156 + i * 143, 136, 46, (70, 95, 125), 1)
+        c.text(cx, 130, val, WHITE, 3, align="center", bold=True)
         # labels at 1.6 bold: at 1.75 bold "KILLED KYIV" measures
         # 142px, wider than the 138px column, and would wrap into
         # the hero cards below the strip
-        c.text(cx, 160, lab, INK, 1.6, align="center", max_w=138,
-               bold=True)
+        c.text(cx, 160, lab, (190, 200, 212), 1.6, align="center",
+               max_w=138, bold=True)
 
 
 def draw_heroes(c):
@@ -1204,6 +1299,28 @@ def draw_heroes(c):
 
 def _lerp(c0, c1, t):
     return tuple(int(c0[i] + (c1[i] - c0[i]) * t + 0.5) for i in range(3))
+
+
+def vgrad(c, x, y, w, h, stops):
+    """Fill rect (x, y, w, h) with a vertical linear gradient through
+    stops = [(t, colour), ...] with t in [0, 1] (v4.7: every scene
+    sky is a gradient now, like the top 1/2 entries -- flat solid
+    skies read dead next to theirs). One fill_rect per row; fully
+    deterministic."""
+    if h <= 0 or w <= 0:
+        return
+    stops = sorted(stops)
+    for yy in range(y, y + h):
+        t = (yy - y) / (h - 1) if h > 1 else 0.0
+        for i in range(len(stops) - 1):
+            t0, c0 = stops[i]
+            t1, c1 = stops[i + 1]
+            if t0 <= t <= t1:
+                f = 0.0 if t1 == t0 else (t - t0) / (t1 - t0)
+                c.fill_rect(x, yy, w, 1, _lerp(c0, c1, f))
+                break
+        else:
+            c.fill_rect(x, yy, w, 1, stops[-1][1])
 
 
 def _sky_at(x):
@@ -1356,8 +1473,8 @@ def draw_map_also(c):
     # is what keeps the list readable.
     # v4.6: also-on panel is pure WHITE now (was PAPER) -- it
     # still reads as a panel: navy map on its left, grid-card
-    # bottom borders above, pink DATE CHECK box below, hairline
-    # divider at x=668 inside.
+    # bottom borders above, white DATE CHECK box with red border
+    # below, hairline divider at x=668 inside.
     c.fill_rect(320, 756, 692, 163, WHITE)
     c.text(320, 758, "AND ALSO \u2014 STORIES 14\u201330", INK, 1.75,
            bold=True)
@@ -1383,13 +1500,16 @@ def draw_map_also(c):
 
 
 def draw_date_check(c):
-    # v4.3: the exclusion list grew to 13 items, so the box is 63px
-    # tall (919-982): header on its own line, items wrapped to two
-    # lines at scale 1.35 (measured: 1.4 wraps to three lines, 1.35
-    # to two). Pink box, red text, nothing crosses the footer.
-    c.fill_rect(0, 919, W, 63, PINK)
+    # v4.7: WHITE box with a RED border and RED title (was a pink
+    # fill -- too soft), like top 1. Same 13 left-out items.
+    # The exclusion list is 63px tall (919-982): header on its own
+    # line, items wrapped to two lines at scale 1.35 (measured:
+    # 1.4 wraps to three lines, 1.35 to two). Nothing crosses the
+    # footer.
+    c.fill_rect(0, 919, W, 63, WHITE)
+    c.rect(0, 919, W, 63, RED, 2)
     c.text(16, 923, "DATE CHECK \u2014 LEFT OUT, NOT 4 DECEMBER:",
-           DARKRED, 1.75, bold=True)
+           RED, 1.75, bold=True)
     c.text(16, 946, DATE_CHECK, DARKRED, 1.35, max_w=992)
 
 
